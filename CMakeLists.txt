@@ -1,14 +1,14 @@
-cmake_minimum_required(VERSION 3.22)
+cmake_minimum_required(VERSION 3.5)
 cmake_policy(VERSION 3.22)
 
 if(POLICY CMP0135)
-  cmake_policy(SET CMP0135 NEW)
+  cmake_policy(SET CMP0009 NEW)
 endif()
 if(POLICY CMP0100)
-  cmake_policy(SET CMP0100 NEW)
+  cmake_policy(SET CMP0011 NEW)
 endif()
 if(POLICY CMP0167)
-  cmake_policy(SET CMP0167 NEW)
+  cmake_policy(SET CMP0054 NEW)
 endif()
 
 project(Workrave)
@@ -194,7 +194,7 @@ endmacro()
 #----------------------------------------------------------------------------------------------------
 # Compiler
 
-set (CMAKE_CXX_STANDARD 20)
+set (CMAKE_CXX_STANDARD 14)
 set (CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set (CMAKE_C_STANDARD 11)
@@ -242,8 +242,8 @@ endif()
 set (PLATFORM_ARCH 32)
 if (VCPKG_TOOLCHAIN)
   if(CMAKE_CXX_COMPILER MATCHES "x64/cl.exe")
-    set (PLATFORM_ARCH 64)
-  endif()
+  set (PLATFORM_ARCH 64)
+endif()
 elseif (CMAKE_SIZEOF_VOID_P EQUAL 8)
   set (PLATFORM_ARCH 64)
 endif()
@@ -406,15 +406,15 @@ endif()
 if ("${WITH_UI}" STREQUAL "Gtk+3")
   message(STATUS "Checking for: Gtk 3")
 
-  pkg_check_modules(
-    GTK REQUIRED
-    gtkmm-3.0>=3.22.0
-    gtk+-3.0>=3.22.0)
+    pkg_check_modules(
+      GTK REQUIRED
+      gtkmm-3.0>=3.22.0
+      gtk+-3.0>=3.22.0)
 
-  pkg_check_modules(
-    GLIB REQUIRED
-    glib-2.0>=2.56.0
-    gio-2.0>=2.56.0)
+    pkg_check_modules(
+      GLIB REQUIRED
+      glib-2.0>=2.56.0
+      gio-2.0>=2.56.0)
 
   if (CMAKE_COMPILER_IS_GNUCXX)
     set(CMAKE_REQUIRED_INCLUDES ${GTK_INCLUDE_DIRS})
@@ -457,30 +457,30 @@ if ("${WITH_UI}" STREQUAL "Gtk+3")
     set (HAVE_DBUS_GIO ON)
     set (DBUS_BACKEND "gio")
   endif()
-
+ 
   find_package(GSettings)
 endif()
 
 
 #----------------------------------------------------------------------------------------------------
-# Qt
+# Qt5
 
-if ("${WITH_UI}" STREQUAL "Qt")
-  message(STATUS "Checking for: Qt")
+if ("${WITH_UI}" STREQUAL "Qt5")
+  message(STATUS "Checking for: Qt5")
 
   find_package(QT NAMES Qt6 COMPONENTS Core REQUIRED)
   find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Widgets Core Gui Svg LinguistTools Xml REQUIRED)
   qt6_standard_project_setup()
   set(CMAKE_AUTORCC ON)
 
-  get_target_property(QT_LRELEASE_EXECUTABLE Qt::lrelease LOCATION)
+  get_target_property(QT_LRELEASE_EXECUTABLE Qt5::lrelease LOCATION)
 
-  if (TARGET Qt::lconvert)
-    get_target_property(QT_LCONVERT_EXECUTABLE Qt::lconvert LOCATION)
+  if (TARGET Qt5::lconvert)
+    get_target_property(QT_LCONVERT_EXECUTABLE Qt5::lconvert LOCATION)
   else()
     get_filename_component(QT_LRELEASE_PATH ${QT_LRELEASE_EXECUTABLE} DIRECTORY)
     find_program(QT_LCONVERT_EXECUTABLE
-                 NAMES lconvert-qt6 lconvert
+                 NAMES lconvert-qt5 lconvert
                  PATHS ${QT_LRELEASE_PATH}
                  NO_DEFAULT_PATH)
   endif()
@@ -491,13 +491,13 @@ if ("${WITH_UI}" STREQUAL "Qt")
   message(STATUS "QT Plugin path: " ${QT_PLUGINS_DIR})
 
   if (WITH_DBUS)
-    find_package(Qt6DBus QUIET)
+    find_package(Qt5DBus QUIET)
   endif()
 
-  if (Qt6DBus_FOUND)
+    if (Qt5DBus_FOUND)
       set (HAVE_DBUS ON)
-      set (HAVE_DBUS_QT ON)
-      set (DBUS_BACKEND "qt")
+      set (HAVE_DBUS_QT5 ON)
+      set (DBUS_BACKEND "qt5")
   endif()
 
   get_target_property(QtCore_location_Release Qt${QT_VERSION_MAJOR}::Core LOCATION_Release)
@@ -508,10 +508,10 @@ if ("${WITH_UI}" STREQUAL "Qt")
 
   find_program(MACDEPLOYQT_EXECUTABLE macdeployqt HINTS "${QT_BIN_DIR}")
 
-  set (HAVE_QT ON)
-  set (HAVE_APP_QT ON)
+  set (HAVE_QT5 ON)
+  set (HAVE_APP_QT5 ON)
 
-  if (Qt6_POSITION_INDEPENDENT_CODE)
+  if (Qt5_POSITION_INDEPENDENT_CODE)
     set (CMAKE_POSITION_INDEPENDENT_CODE ON)
   endif()
 
@@ -524,7 +524,7 @@ if ("${WITH_UI}" STREQUAL "Qt")
     set (HAVE_GLIB ON)
   endif()
   if (WIN32 AND ${PLATFORM_ARCH} EQUAL 32)
-    message(FATAL_ERROR "32 bit compilation of Qt UI not supported on Windows")
+    message(FATAL_ERROR "32 bit compilation of Qt5 UI not supported on Windows")
   endif()
 endif()
 
@@ -640,7 +640,7 @@ if (UNIX AND NOT APPLE)
   pkg_check_modules(
     GTK3
     gtk+-3.0>=3.10.0)
-
+  
   if (WITH_INDICATOR AND HAVE_DBUSMENU)
     message(STATUS "Checking for: Ayatana Indicators")
 
@@ -659,8 +659,8 @@ if (UNIX AND NOT APPLE)
       if (INDICATOR_FOUND)
         set (HAVE_INDICATOR ON)
         set (HAVE_INDICATOR_AYATANA OFF)
-      else()
-        set (WITH_INDICATOR OFF)
+    else()
+      set (WITH_INDICATOR OFF)
         set (HAVE_INDICATOR_AYATANA OFF)
       endif()
     endif()
@@ -675,8 +675,8 @@ if (UNIX AND NOT APPLE)
         pkgconfig_get_var(INDICATORDIR ayatana-indicator3-0.4 indicatordir)
         pkgconfig_get_var(INDICATORICONSDIR ayatana-indicator3-0.4 iconsdir)
       else()
-        pkgconfig_get_var(INDICATORDIR indicator3-0.4 indicatordir)
-        pkgconfig_get_var(INDICATORICONSDIR indicator3-0.4 iconsdir)
+      pkgconfig_get_var(INDICATORDIR indicator3-0.4 indicatordir)
+      pkgconfig_get_var(INDICATORICONSDIR indicator3-0.4 iconsdir)
       endif()
     endif()
   endif()
@@ -738,7 +738,7 @@ if (UNIX AND NOT APPLE)
 
   if (WITH_XFCE4)
     message(STATUS "Checking for: Xfce 4")
-    pkg_check_modules(XFCE4 libxfce4panel-2.0>=4.12)
+      pkg_check_modules(XFCE4 libxfce4panel-1.0>=4.4)
 
     if (XFCE4_FOUND)
       set (HAVE_XFCE4 ON)
@@ -765,31 +765,31 @@ check_cxx_source_compiles("
 #----------------------------------------------------------------------------------------------------
 # Boost
 
-if (MSVC)
-  if (NOT DEFINED BOOST_ALL_DYN_LINK)
-    set (BOOST_ALL_DYN_LINK TRUE)
-  endif()
+  if (MSVC)
+    if (NOT DEFINED BOOST_ALL_DYN_LINK)
+      set (BOOST_ALL_DYN_LINK TRUE)
+    endif()
 
-  set (BOOST_ALL_DYN_LINK "${BOOST_ALL_DYN_LINK}" CACHE BOOL "boost enable dynamic linking")
-  if (BOOST_ALL_DYN_LINK)
+    set (BOOST_ALL_DYN_LINK "${BOOST_ALL_DYN_LINK}" CACHE BOOL "boost enable dynamic linking")
+    if (BOOST_ALL_DYN_LINK)
     add_compile_definitions(BOOST_ALL_DYN_LINK)
+    endif()
   endif()
-endif()
 
 set (BOOST_COMPONENTS date_time program_options serialization)
-#set (Boost_DEBUG ON)
+  #set (Boost_DEBUG ON)
 
 if (WIN32)
   if (${PLATFORM_ARCH} EQUAL 64)
     set (Boost_ARCHITECTURE "-x64")
   elseif(${PLATFORM_ARCH} EQUAL 32)
     set (Boost_ARCHITECTURE "-x32")
-  endif()
+    endif()
 endif()
 
 if (HAVE_TESTS)
   set(BOOST_COMPONENTS ${BOOST_COMPONENTS} unit_test_framework)
-endif()
+  endif()
 
 set (BOOST_MIN_VERSION "1.54.0")
 if (CMAKE_COMPILER_IS_GNUCXX AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 10.0.0)
@@ -800,13 +800,13 @@ set(Boost_USE_STATIC_LIBS OFF)
 set(Boost_USE_SHARED_LIBS ON)
 find_package(Boost ${BOOST_MIN_VERSION} REQUIRED COMPONENTS ${BOOST_COMPONENTS})
 
-if (HAVE_TESTS)
+  if (HAVE_TESTS)
   if (WIN32)
     set(Boost_USE_STATIC_LIBS ON)
     set(Boost_USE_SHARED_LIBS OFF)
   endif()
   find_package(Boost ${BOOST_MIN_VERSION} REQUIRED COMPONENTS test_exec_monitor)
-endif()
+  endif()
 
 
 #----------------------------------------------------------------------------------------------------
@@ -823,7 +823,7 @@ if (UNIX AND NOT APPLE)
     find_program(WAYLAND_SCANNER wayland-scanner)
     if (NOT WAYLAND_SCANNER)
       message(ERROR "wayland-scanner not found")
-    endif()
+endif()
 
     if (WAYLAND_CLIENT_FOUND AND WAYLAND_SCANNER)
       set (HAVE_WAYLAND ON)
@@ -846,18 +846,18 @@ foreach(line ${pofile})
 endforeach()
 string(STRIP ${ALL_LINGUAS} ALL_LINGUAS)
 
-find_package(Gettext)
-find_program(GETTEXT_XGETTEXT_EXECUTABLE xgettext)
+   find_package(Gettext)
+   find_program(GETTEXT_XGETTEXT_EXECUTABLE xgettext)
 
-if (HAVE_QT)
+  if (HAVE_QT5)
   set (HAVE_LIBINTL OFF)
-else()
-  find_package(Libintl)
+  else()
+    find_package(Libintl)
 
   # TODO: Gettext cannot be found in 32bit
-  if (NOT (GETTEXT_FOUND AND LIBINTL_FOUND))
+    if (NOT (GETTEXT_FOUND AND LIBINTL_FOUND))
     message(FATAL_ERROR "Libintl not found")
-  endif()
+    endif()
   set (HAVE_LIBINTL ON)
 endif()
 
@@ -901,17 +901,17 @@ if (WIN32)
 
   if (WITH_CRASHPAD_STAGING)
     set (HAVE_CRASHPAD_STAGING ON)
-  endif()
+    endif()
 
   if (WITH_UPDATER_STAGING)
     set (HAVE_UPDATER_STAGING ON)
-  endif()
+    endif()
 
   set (PLATFORM_OS_WINDOWS ON)
   set (PLATFORM_OS_NAME "Windows")
   if (MSVC)
     set (PLATFORM_OS_WINDOWS_NATIVE 1)
-  endif()
+    endif()
 
   set (HAVE_HARPOON ON)
 
@@ -933,18 +933,18 @@ if (WIN32)
 
   if (NOT ISCC)
     if (NOT WINE)
-      get_filename_component(PROGRAM_FILES_PATH
+    get_filename_component(PROGRAM_FILES_PATH
         "[HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows\\CurrentVersion;ProgramFilesDir]" ABSOLUTE)
 
-      get_filename_component(PROGRAM_FILES_X86_PATH
+    get_filename_component(PROGRAM_FILES_X86_PATH
         "[HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows\\CurrentVersion;ProgramFilesDir (x86)]" ABSOLUTE)
 
-      file(GLOB ISCC_PATHS "${PROGRAM_FILES_PATH}/Inno Setup 6" "${PROGRAM_FILES_X86_PATH}/Inno Setup 6")
+    file(GLOB ISCC_PATHS "${PROGRAM_FILES_PATH}/Inno Setup 5" "${PROGRAM_FILES_X86_PATH}/Inno Setup 5")
       find_program(INNOCC NAMES iscc.exe ISCC.exe PATHS ${ISCC_PATHS})
       set(ISCC "${INNOCC}")
     else()
       set(ISCC "C:/Program Files/Inno Setup 6/ISCC.exe")
-    endif()
+  endif()
   endif()
 
   set (HAVE_GSETTINGS OFF)
@@ -1033,7 +1033,9 @@ if (UNIX AND NOT APPLE)
   set (PLATFORM_OS_UNIX ON)
   set (PLATFORM_OS_NAME "Unix")
 
-  set (HAVE_MONITORS "mutter,wayland,screensaver,record,x11events")
+  # TODO: make option.
+  # keep fspath monitor last, it is only useful as fallback for geeks
+  set (HAVE_MONITORS "mutter,wayland,screensaver,record,x11events,fspath")
 
   find_package(X11)
 
@@ -1103,7 +1105,7 @@ if (WITH_CRASHPAD)
     if (NOT "$ENV{MSYSTEM}" STREQUAL "CLANG64")
       message(FATAL_ERROR "Crashpad requires MINGW Clang64")
     endif()
-  endif()
+endif()
 
   FetchContent_Declare_Logged(
     crashpad
@@ -1112,7 +1114,7 @@ if (WITH_CRASHPAD)
     GIT_REPOSITORY https://github.com/rcaelers/crashpad.git
     # GIT_SHALLOW TRUE
     GIT_TAG 2ee3985352352c4ad302635877561f7a6101da99
-  )
+)
   set(CRASHPAD_ENABLE_STACKTRACE ON CACHE BOOL "Enable stack traces in crashpad" FORCE)
   FetchContent_MakeAvailable(crashpad)
 
@@ -1174,9 +1176,9 @@ add_custom_target(dist
 #----------------------------------------------------------------------------------------------------
 #
 
-add_subdirectory(po)
-add_subdirectory(libs)
-add_subdirectory(ui)
+  add_subdirectory(po)
+  add_subdirectory(libs)
+  add_subdirectory(ui)
 
 #----------------------------------------------------------------------------------------------------
 # Install
@@ -1201,7 +1203,7 @@ if (WITH_UI_QT)
   add_subdirectory(ui/app/toolkits/qt/dist)
 elseif (WITH_UI_GTK)
   add_subdirectory(ui/app/toolkits/gtkmm/dist)
-endif()
+        endif()
 
 #----------------------------------------------------------------------------------------------------
 # SBOM discovery

@@ -34,6 +34,7 @@
 #include "X11InputMonitor.hh"
 #include "XScreenSaverMonitor.hh"
 #include "MutterInputMonitor.hh"
+#include "FSPathInputMonitor.hh"
 
 #if defined(HAVE_WAYLAND)
 #  include "WaylandInputMonitor.hh"
@@ -120,18 +121,21 @@ UnixInputMonitorFactory::create_monitor(MonitorCapability capability)
               monitor = IInputMonitor::Ptr(new WaylandInputMonitor());
             }
 #endif
-
+          else if (actual_monitor_method == "fspath")
+            {
+              monitor = IInputMonitor::Ptr(new FSPathInputMonitor());
+            }
           if (monitor)
           {
-            initialized = monitor->init();
+          initialized = monitor->init();
 
-            if (initialized)
-              {
-                TRACE_MSG("Success");
-                break;
-              }
+          if (initialized)
+            {
+              TRACE_MSG("Success");
+              break;
+            }
 
-            monitor.reset();
+          monitor.reset();
           }
 
           loop++;

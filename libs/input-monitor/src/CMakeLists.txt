@@ -9,6 +9,7 @@ if (PLATFORM_OS_UNIX)
     unix/XScreenSaverMonitor.cc
     unix/UnixInputMonitorFactory.cc
     unix/MutterInputMonitor.cc
+    unix/FSPathInputMonitor.cc
     )
 
   target_include_directories(workrave-libs-input-monitor PRIVATE ${CMAKE_SOURCE_DIR}/libs/input-monitor/src/unix)
