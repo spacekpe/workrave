@@ -36,6 +36,7 @@
 #include <string>
 #include <stdio.h>
 
+#include <ctime>
 #include "DayTimePred.hh"
 
 using namespace std;
